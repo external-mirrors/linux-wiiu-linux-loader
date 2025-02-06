@@ -37,6 +37,22 @@
 #include "video/gfx.h"
 #include <stdlib.h>
 
+#define GP_WIFI_MODE    (1 << 29)
+void wifi_init(void) {
+	// Set the wifi reset pin
+	u8 reg;
+	smc_read_register(0x46, &reg);
+	udelay(100000);
+	smc_write_register(0x46, reg | 1);
+
+	udelay(100000);
+
+	// Turn Wifi On (set WiFiMode to 1)
+	set32(LT_GPIO_ENABLE, GP_WIFI_MODE);
+	set32(LT_GPIO_DIR, GP_WIFI_MODE);
+	set32(LT_GPIO_OUT, GP_WIFI_MODE);
+}
+
 void NORETURN _main(void *base) {
 	// Set up framebuffer/logging
 	abif_gpu_setup();
@@ -77,6 +93,9 @@ void NORETURN _main(void *base) {
 
 	isfs_init();
 	printf("[ OK ] Mounted SLC\n");
+
+	wifi_init();
+	printf("[ OK ] Reset WiFi");
 
 	write32(LT_AHBPROT, 0xFFFFFFFF);
 	write32(LT_GPIO_ENABLE, 0xFFFFFFFF);
