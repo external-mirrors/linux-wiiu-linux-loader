@@ -35,6 +35,7 @@
 #include "system/memory.h"
 #include "system/ppc_elf.h"
 #include "system/smc.h"
+#include "system/gpio.h"
 #include "video/gfx.h"
 
 #include "application.h"
@@ -80,6 +81,14 @@ static void *mem2_offset;
 
 u32 SRAM_DATA ppc_entry = 0;
 
+static void SRAM_TEXT poweroff(bool reset) {
+	set32(LT_GPIO_ENABLE, GP_WIFI_MODE);
+	set32(LT_GPIO_DIR, GP_WIFI_MODE);
+	clear32(LT_GPIO_OUT, GP_WIFI_MODE);
+
+	smc_shutdown(reset);
+}
+
 static void SRAM_TEXT NORETURN app_run_sram() {
 	// Uncomment to completely erase linux-loader from MEM2
 	// memset32((void*)0x10000000, 0, 0x800000);
@@ -97,9 +106,9 @@ static void SRAM_TEXT NORETURN app_run_sram() {
 
 		// process commands
 		if (msg == CMD_POWEROFF) {
-			smc_shutdown(false);
+			poweroff(false);
 		} else if (msg == CMD_REBOOT) {
-			smc_shutdown(true);
+			poweroff(true);
 		} else if ((msg & CMD_MASK) == CMD_PRINT) {
 			char buf[4];
 			buf[0] = (msg & 0x00FF0000) >> 16;

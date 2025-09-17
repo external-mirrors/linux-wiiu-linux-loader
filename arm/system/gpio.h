@@ -35,6 +35,7 @@ enum {
     GP_DEBUG5       = 0x200000,
     GP_DEBUG6       = 0x400000,
     GP_DEBUG7       = 0x800000,
+	GP_WIFI_MODE    = 0x20000000,
 };
 
 #define GP_DEBUG_SHIFT 16

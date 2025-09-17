@@ -32,12 +32,11 @@
 #include "system/irq.h"
 #include "system/latte.h"
 #include "system/memory.h"
-#include "system/ppc.h"
+#include "system/gpio.h"
 #include "system/smc.h"
 #include "video/gfx.h"
 #include <stdlib.h>
 
-#define GP_WIFI_MODE    (1 << 29)
 void wifi_init(void) {
 	// Set the wifi reset pin
 	u8 reg;
